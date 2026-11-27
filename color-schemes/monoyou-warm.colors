@@ -25,12 +25,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Complementary]
 BackgroundAlternate=18,18,17
@@ -39,12 +39,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Header]
 BackgroundAlternate=22,21,20
@@ -53,12 +53,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Header][Inactive]
 BackgroundAlternate=22,21,20
@@ -67,12 +67,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Selection]
 BackgroundAlternate=81,78,73
@@ -81,12 +81,12 @@ DecorationFocus=81,78,73
 DecorationHover=162,158,153
 ForegroundActive=200,197,193
 ForegroundInactive=200,197,193
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Tooltip]
 BackgroundAlternate=18,18,17
@@ -95,12 +95,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:View]
 BackgroundAlternate=18,18,17
@@ -109,12 +109,12 @@ DecorationFocus=81,78,73
 DecorationHover=81,78,73
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [Colors:Window]
 BackgroundAlternate=18,18,17
@@ -123,12 +123,12 @@ DecorationFocus=81,78,73
 DecorationHover=200,197,193
 ForegroundActive=200,197,193
 ForegroundInactive=162,158,153
-ForegroundLink=160,201,255
-ForegroundNegative=255,177,197
-ForegroundNeutral=255,181,160
+ForegroundLink=186,200,218
+ForegroundNegative=217,191,188
+ForegroundNeutral=204,198,177
 ForegroundNormal=200,197,193
-ForegroundPositive=85,221,173
-ForegroundVisited=215,186,255
+ForegroundPositive=185,204,188
+ForegroundVisited=203,194,214
 
 [General]
 ColorScheme=monoyou-warm
@@ -140,7 +140,7 @@ contrast=4
 frameContrast=0.2
 
 [WM]
-activeBackground=45,43,40
+activeBackground=44,43,42
 activeBlend=200,197,193
 activeForeground=200,197,193
 inactiveBackground=81,78,73

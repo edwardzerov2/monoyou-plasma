@@ -1,28 +1,28 @@
 # MonoYou Plasma
+![Status](https://img.shields.io/badge/status-work_in_progress-9298A3?labelColor=454A53)
 
-A collection of themes, cursors and color schemes for KDE Plasma and Konsole,
-built around the three MonoYou color palettes: Cold, Neutral and Warm.
+A minimal monochromatic theme for KDE Plasma, available in three tonal variants: **Cold**, **Neutral** and **Warm**.
 
-> [!WARNING]
-> **Work in Progress (WIP)**
->
-> MonoYou Plasma is under active development. Visual elements,
-> features and compatibility may change as the project evolves.
+Part of the MonoYou ecosystem.
 
-## Available Components
+## Components
 
-| Component | Version | Cold | Neutral | Warm |
-| --- | :---: | :---: | :---: | :---: |
-| [Plasma Color Schemes](color-schemes/) | v1.0.0 | ✓ | ✓ | ✓ |
-| [Konsole Color Schemes](konsole/) | v1.0.0 | ✓ | ✓ | ✓ |
-| [Plasma Style](plasma-themes/monoyou/) | v0.1.9 | ✓ | ✓ | ✓ |
-| [Cursor Themes](cursor-themes/) | v0.1.3 | ✓ | ✓ | ✓ |
+| Component | Description | Repository | Status |
+|---|---|---|---|
+| [Plasma Color Schemes](color-schemes/) | Three tonal variants with shared semantic colors. | MonoYou Plasma | Available |
+| [Plasma Style](plasma-themes/monoyou/) | A desktop style that follows the active system color scheme. | MonoYou Plasma | Available |
+| Cursor Themes | Monochromatic and semantic cursor themes. | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | Available |
+| Folder Icons | Papirus-based monochromatic folder icons. | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | Available |
+| Konsole Color Schemes | Monochromatic and semantic terminal color schemes. | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole) | Available |
+| Application Style | A unified application style for Qt-based interfaces. | MonoYou Plasma | Planned |
+| Window Decorations | Minimal window decorations consistent with the MonoYou design language. | MonoYou Plasma | Planned |
+| Global Theme | A complete Plasma experience integrating all MonoYou components. | MonoYou Plasma | Planned |
 
-Each component is versioned independently.
+External components are maintained independently within the MonoYou ecosystem.
 
 ## Installation
 
-### Manual Installation
+### Manual
 
 Clone the repository:
 
@@ -31,70 +31,48 @@ git clone https://github.com/edwardzerov2/monoyou-plasma.git
 cd monoyou-plasma
 ```
 
-Install the available components for your current user:
+Install the Color Schemes and Plasma Style:
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 
-mkdir -p "$data_dir/color-schemes" \
-         "$data_dir/konsole" \
-         "$data_dir/plasma/desktoptheme" \
-         "$data_dir/icons"
+install -Dm644 -t "$data_dir/color-schemes" color-schemes/*.colors
 
-cp color-schemes/*.colors "$data_dir/color-schemes/"
-cp konsole/*.colorscheme "$data_dir/konsole/"
-cp -R plasma-themes/monoyou "$data_dir/plasma/desktoptheme/"
-cp -a cursor-themes/MonoYou-Cursors-* "$data_dir/icons/"
+mkdir -p "$data_dir/plasma/desktoptheme"
+cp -a plasma-themes/monoyou "$data_dir/plasma/desktoptheme/"
 ```
 
-### Applying the Themes
-
-#### KDE Plasma
-
-Open **System Settings → Plasma Style** and select **MonoYou**.
-
-Then navigate to **Colors** and apply your preferred MonoYou variant.
-The Plasma style follows the selected system color scheme.
-
-Open **System Settings → Cursors** and select your preferred MonoYou cursor variant.
-
-#### Konsole
-
-Open the profile editor, navigate to **Appearance** and select
-your preferred MonoYou color scheme.
+Select your preferred color scheme and the MonoYou Plasma Style in System Settings.
 
 ## Roadmap
 
+### Plasma Components
+
 - [x] Plasma Color Schemes
-- [x] Konsole Color Schemes
-- [x] [Plasma Style](plasma-themes/monoyou/)
-- [x] [Cursor Themes](cursor-themes/)
-- [ ] [Application Styles](application-styles/)
-- [ ] [Window Decorations](window-decorations/)
-- [ ] [Global Themes](global-themes/)
+- [x] Plasma Style
+- [ ] Application Styles
+- [ ] Window Decorations
+- [ ] Global Themes
 
-## MonoYou Ecosystem
+### External Components
 
-MonoYou Plasma is part of the MonoYou project, which brings a
-consistent visual identity across different desktop components.
+- [x] [Cursor Themes](https://github.com/edwardzerov2/monoyou-cursors)
+- [x] [Folder Icons](https://github.com/edwardzerov2/monoyou-folders)
+- [x] [Konsole Color Schemes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole)
+
+External components are maintained in their respective repositories and will be integrated through the MonoYou Plasma installer.
+
+## Related Projects
 
 - [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors)
-  — the color palettes that form the foundation of MonoYou.
+- [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors)
 - [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders)
-  — Papirus-based folder icons adapted to the MonoYou palettes.
+- [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes)
 
-## Credits and Licensing
+## Credits
 
-The MonoYou Plasma style is derived from the desktop style included
-in [Darkly 0.5.44](https://github.com/Bali10050/Darkly).
+The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma-themes/monoyou/COPYING).
 
-The derived component retains its original
-[GNU General Public License version 2](plasma-themes/monoyou/COPYING).
+## License
 
-The cursor themes are based on [Simp1e Adw Dark](https://gitlab.com/cursors/simp1e)
-and were recolored for MonoYou on November 17, 2026. They are distributed under the
-[GNU General Public License version 3](cursor-themes/COPYING).
-
-## Copyright
-
-Copyright (c) 2026 Eduardo Rod (edwardzerov2)
+See [LICENSE](LICENSE) for licensing information.

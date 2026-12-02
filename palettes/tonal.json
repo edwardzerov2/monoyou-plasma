@@ -1,0 +1,26 @@
+{
+  "cold": {
+    "base": "#111214",
+    "surface0": "#151619",
+    "accent": "#454A53",
+    "text": "#C0C4CC",
+    "subtext": "#9298A3",
+    "inactive_selection": "#23262A"
+  },
+  "neutral": {
+    "base": "#121212",
+    "surface0": "#161616",
+    "accent": "#4A4A4A",
+    "text": "#C6C6C6",
+    "subtext": "#929292",
+    "inactive_selection": "#262626"
+  },
+  "warm": {
+    "base": "#121211",
+    "surface0": "#161514",
+    "accent": "#514E49",
+    "text": "#C8C5C1",
+    "subtext": "#A29E99",
+    "inactive_selection": "#282624"
+  }
+}

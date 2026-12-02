@@ -1,73 +1,149 @@
 # MonoYou Plasma
-![Status](https://img.shields.io/badge/status-work_in_progress-9298A3?labelColor=454A53)
 
-A minimal monochromatic theme for KDE Plasma, available in three tonal variants: **Cold**, **Neutral** and **Warm**.
+![Status](https://img.shields.io/badge/status-active-9298A3?labelColor=454A53)
 
-Part of the MonoYou ecosystem.
+A minimal monochromatic theme for KDE Plasma, available in three tonal variants: **Cold**, **Neutral**, and **Warm**.
+
+Part of the MonoYou ecosystem, designed to provide a consistent visual experience across desktop environments and applications.
+
+## Design
+
+MonoYou follows a minimal visual language based on monochromatic palettes, subtle borders, rounded corners, and consistent visual hierarchy.
+
+- **Cold** — Cool monochromatic tones.
+- **Neutral** — Balanced grayscale tones.
+- **Warm** — Warm monochromatic tones.
+
+The optional **Semantic** edition introduces muted colors to terminal palettes and cursor badges while preserving the monochromatic identity.
 
 ## Components
 
-| Component | Description | Repository | Status |
-|---|---|---|---|
-| [Plasma Color Schemes](color-schemes/) | Three tonal variants with shared semantic colors. | MonoYou Plasma | Available |
-| [Plasma Style](plasma-themes/monoyou/) | A desktop style that follows the active system color scheme. | MonoYou Plasma | Available |
-| Cursor Themes | Monochromatic and semantic cursor themes. | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | Available |
-| Folder Icons | Papirus-based monochromatic folder icons. | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | Available |
-| Konsole Color Schemes | Monochromatic and semantic terminal color schemes. | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole) | Available |
-| Application Style | A unified application style for Qt-based interfaces. | MonoYou Plasma | Planned |
-| Window Decorations | Minimal window decorations consistent with the MonoYou design language. | MonoYou Plasma | Planned |
-| Global Theme | A complete Plasma experience integrating all MonoYou components. | MonoYou Plasma | Planned |
+| Component | Repository | Status |
+|---|---|---|
+| Plasma Color Schemes | [MonoYou Plasma](color-schemes/) | Available |
+| Plasma Style | [MonoYou Plasma](plasma-themes/monoyou/) | Available |
+| Cursor Themes | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | Available |
+| Folder Icons | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | Available |
+| Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole) | Available |
+| GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | Available |
 
-External components are maintained independently within the MonoYou ecosystem.
+External components are maintained independently and integrated through the MonoYou Plasma installer.
 
 ## Installation
 
-### Manual
+### Interactive installer
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash
+```
+
+Select your preferred tonal variant and choose between the Original and Semantic editions for supported components.
+
+The installer includes the following core components:
+
+- Plasma Style
+- Plasma Color Scheme
+- Konsole Color Scheme
+
+Additional components are available during installation:
+
+- Folder Icons
+- Cursor Themes
+- GTK Theme
+- libadwaita Override
+
+All components follow the selected tonal variant.
+
+Packages are retrieved from the latest stable releases of their respective repositories. Konsole color schemes are retrieved from the `main` branch of MonoYou Themes.
+
+### Requirements
+
+- Bash
+- curl
+- Python 3 with tarfile extraction filters
+
+MonoYou Folder Icons require Papirus-Dark as a fallback for icons not included in the theme. Install Papirus separately if needed.
+
+No root privileges are required.
+
+The installer respects XDG directories, validates package structures, and backs up existing GTK 4 overrides before replacing them.
+
+Backups are stored under:
+
+```text
+$XDG_STATE_HOME/monoyou/plasma/backups/
+```
+
+The default state directory is `~/.local/state`.
+
+### Manual installation
+
+Download the desired packages from the [Releases](https://github.com/edwardzerov2/monoyou-plasma/releases) page and extract their contents into the corresponding directories.
+
+| Component | Default destination |
+|---|---|
+| Plasma Color Schemes | `~/.local/share/color-schemes/` |
+| Plasma Style | `~/.local/share/plasma/desktoptheme/` |
+
+Select the installed components in KDE System Settings.
+
+### Manual installation
+
+#### From release
+
+Download the desired packages from the [Releases](https://github.com/edwardzerov2/monoyou-plasma/releases) page and extract their contents into the corresponding directories.
+
+| Component | Default destination |
+|---|---|
+| Plasma Color Schemes | `~/.local/share/color-schemes/` |
+| Plasma Style | `~/.local/share/plasma/desktoptheme/` |
+
+#### Local build
 
 Clone the repository:
 
-```sh
+```bash
 git clone https://github.com/edwardzerov2/monoyou-plasma.git
 cd monoyou-plasma
 ```
 
-Install the Color Schemes and Plasma Style:
+Build and install all variants:
 
-```sh
-data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-
-install -Dm644 -t "$data_dir/color-schemes" color-schemes/*.colors
-
-mkdir -p "$data_dir/plasma/desktoptheme"
-cp -a plasma-themes/monoyou "$data_dir/plasma/desktoptheme/"
+```bash
+bash build.sh
 ```
 
-Select your preferred color scheme and the MonoYou Plasma Style in System Settings.
+Or select a specific variant:
+
+```bash
+bash build.sh --theme VARIANT
+```
+
+Replace `VARIANT` with `cold`, `neutral`, `warm`, or `all`.
+
+Use `-t` as a shorthand for `--theme`.
+
+Select the installed components in KDE System Settings.
 
 ## Roadmap
 
-### Plasma Components
-
 - [x] Plasma Color Schemes
 - [x] Plasma Style
-- [ ] Application Styles
+- [x] Palette Generator
+- [x] Ecosystem Installer
+- [ ] Application Style
 - [ ] Window Decorations
-- [ ] Global Themes
+- [ ] Global Theme
 
-### External Components
+## MonoYou Ecosystem
 
-- [x] [Cursor Themes](https://github.com/edwardzerov2/monoyou-cursors)
-- [x] [Folder Icons](https://github.com/edwardzerov2/monoyou-folders)
-- [x] [Konsole Color Schemes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole)
-
-External components are maintained in their respective repositories and will be integrated through the MonoYou Plasma installer.
-
-## Related Projects
+MonoYou is developed as a collection of independent projects sharing a common design language.
 
 - [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors)
 - [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors)
 - [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders)
 - [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes)
+- [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome)
 
 ## Credits
 

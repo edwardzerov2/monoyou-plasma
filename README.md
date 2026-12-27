@@ -10,36 +10,22 @@ The previous theme files and releases remain available while the project is bein
 
 ## Components
 
-This checklist tracks the new Helius and Luna variants. ✓ = ready; — = not available yet.
+This checklist tracks the Helius and Luna variants. ✓ = ready; — = not available yet.
 
-| Component | Source | Helius | Luna |
+| Component | Repository | Helius | Luna |
 | :--- | :--- | :---: | :---: |
-| Plasma Color Schemes | [Source](color-schemes/) | — | — |
-| Plasma Style | [Source](plasma-themes/monoyou/) | — | — |
-| Window Decorations | Not available | — | — |
-| Application Style | Not available | — | — |
-| Global Theme | Not available | — | — |
+| Color palettes | [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors) | ✓ | ✓ |
+| Plasma Color Schemes | [MonoYou Plasma](color-schemes/) | — | — |
+| Plasma Style | [MonoYou Plasma](plasma-themes/monoyou/) | — | — |
+| Window Decorations | — | — | — |
+| Application Style | — | — | — |
+| Global Theme | — | — | — |
+| Cursor Themes | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | — | — |
+| Folder Icons | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | — | — |
+| Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) | — | — |
+| GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | — | — |
 
-Plasma Color Schemes and Plasma Style already exist for the previous version. Window Decorations, Application Style and Global Theme are not available yet.
-
-## Color system
-
-- **Helius:** Light mode, inspired by the sun.
-- **Luna:** Dark mode, inspired by the moon.
-
-Both share the same nine color families. The palette definitions and color roles are documented in [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors).
-
-## Ecosystem
-
-These components are maintained in their own repositories:
-
-| Component | Repository |
-| :--- | :--- |
-| Color palettes | [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors) |
-| Cursor Themes | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) |
-| Folder Icons | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) |
-| Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) |
-| GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) |
+Plasma Color Schemes and Plasma Style remain available for the previous version. Window Decorations, Application Style and Global Theme have not been released yet.
 
 ## Installation
 

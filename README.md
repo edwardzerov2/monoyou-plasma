@@ -67,7 +67,7 @@ python3 build.py -t helius -c all --output dist/color-schemes
 
 Semantic colors use `step6` from Cobalt (links), Amethyst (visited links), Pine (positive), Crimson (negative), and Amber (warnings), shared across color families in each mode. Helius selection foregrounds use lighter shades for contrast on its dark accent.
 
-Window and titlebar backgrounds use `base`; buttons and editable views (including search fields) use `island1`. Active and inactive window color sets, including selections, use identical values. Secondary text retains its own `subtext` role.
+Window and titlebar backgrounds use `base`; buttons and editable views (including search fields) use `island1`. Normal and alternate view backgrounds match, keeping list rows uniform. Active and inactive window color sets, including selections, use identical values. Secondary text retains its own `subtext` role.
 
 Check all 18 generated schemes with:
 

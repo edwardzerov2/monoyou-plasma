@@ -49,6 +49,7 @@ class ColorSchemes(unittest.TestCase):
                             self.assertEqual(scheme[f"Colors:{name}"]["BackgroundNormal"], rgb(palette["base"]))
                         for name in ("Button", "View"):
                             self.assertEqual(scheme[f"Colors:{name}"]["BackgroundNormal"], rgb(palette["island1"]))
+                        self.assertEqual(scheme["Colors:View"]["BackgroundAlternate"], rgb(palette["island1"]))
                         self.assertEqual(scheme["Colors:Selection"]["BackgroundNormal"], rgb(palette["accent"]))
                         self.assertEqual(scheme["Colors:Window"]["ForegroundInactive"], rgb(palette["subtext"]))
                         for role, color in (("Background", "base"), ("Foreground", "text"), ("Blend", "text")):

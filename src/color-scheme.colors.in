@@ -89,7 +89,7 @@ ForegroundPositive=${positive}
 ForegroundVisited=${visited}
 
 [Colors:View]
-BackgroundAlternate=${base}
+BackgroundAlternate=${island1}
 BackgroundNormal=${island1}
 DecorationFocus=${accent}
 DecorationHover=${accent}

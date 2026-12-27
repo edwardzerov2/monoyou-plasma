@@ -15,8 +15,8 @@ This checklist tracks the Helius and Luna variants. ✓ = ready; — = not avail
 | Component | Repository | Helius | Luna |
 | :--- | :--- | :---: | :---: |
 | Color palettes | [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors) | ✓ | ✓ |
-| Plasma Color Schemes | [MonoYou Plasma](color-schemes/) | — | — |
-| Plasma Style | [MonoYou Plasma](plasma-themes/monoyou/) | — | — |
+| Plasma Color Schemes | [MonoYou Plasma](src/color-scheme.colors.in) | — | — |
+| Plasma Style | [MonoYou Plasma](plasma/monoyou/) | — | — |
 | Window Decorations | — | — | — |
 | Application Style | — | — | — |
 | Global Theme | — | — | — |
@@ -25,11 +25,11 @@ This checklist tracks the Helius and Luna variants. ✓ = ready; — = not avail
 | Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) | — | — |
 | GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | — | — |
 
-Plasma Color Schemes and Plasma Style remain available for the previous version. Window Decorations, Application Style and Global Theme have not been released yet.
+The new color schemes can be built from source for testing. Visual validation of Plasma Style and the schemes is pending. Window Decorations, Application Style and Global Theme have not been released yet.
 
 ## Installation
 
-The automated installer and build scripts are being revised for the Helius and Luna palette system. Installation instructions for the new version will be added when the corresponding components are ready.
+The release installer is being revised for the Helius and Luna palette system. Source builds are available for testing.
 
 ### Previous version
 
@@ -51,23 +51,25 @@ git clone https://github.com/edwardzerov2/monoyou-plasma.git
 cd monoyou-plasma
 ```
 
-The previous build commands are shown below for reference. The build script is being reviewed for Helius and Luna.
+Build and install from source:
 
 ```bash
-bash build.sh
+bash build.sh --theme luna --color cobalt
 ```
 
-To select a single legacy variant:
+Use `-t` / `--theme` to select Helius or Luna and `-c` / `--color` to select one of the nine color families. Both filters default to `all`.
+
+To generate color schemes without installing:
 
 ```bash
-bash build.sh --theme VARIANT
+python3 build.py -t helius -c all --output dist/color-schemes
 ```
 
-Replace `VARIANT` with `cold`, `neutral`, `warm`, or `all`. These are the previous palette names, not the new Helius and Luna variants.
+Semantic colors use `step6` from Cobalt (links), Amethyst (visited links), Pine (positive), Crimson (negative), and Amber (warnings), shared across color families in each mode. Helius selection foregrounds use lighter shades for contrast on its dark accent.
 
 ## Credits
 
-The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma-themes/monoyou/COPYING).
+The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma/monoyou/COPYING).
 
 ## License
 

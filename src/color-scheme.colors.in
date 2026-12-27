@@ -20,7 +20,7 @@ IntensityEffect=0
 
 [Colors:Button]
 BackgroundAlternate=${surface0}
-BackgroundNormal=${base}
+BackgroundNormal=${island1}
 DecorationFocus=${accent}
 DecorationHover=${text}
 ForegroundActive=${text}
@@ -79,14 +79,14 @@ BackgroundAlternate=${accent}
 BackgroundNormal=${accent}
 DecorationFocus=${accent}
 DecorationHover=${subtext}
-ForegroundActive=${text}
-ForegroundInactive=${text}
-ForegroundLink=${link}
-ForegroundNegative=${negative}
-ForegroundNeutral=${neutral}
-ForegroundNormal=${text}
-ForegroundPositive=${positive}
-ForegroundVisited=${visited}
+ForegroundActive=${selection_text}
+ForegroundInactive=${selection_text}
+ForegroundLink=${selection_link}
+ForegroundNegative=${selection_negative}
+ForegroundNeutral=${selection_neutral}
+ForegroundNormal=${selection_text}
+ForegroundPositive=${selection_positive}
+ForegroundVisited=${selection_visited}
 
 [Colors:Tooltip]
 BackgroundAlternate=${base}
@@ -117,8 +117,8 @@ ForegroundPositive=${positive}
 ForegroundVisited=${visited}
 
 [Colors:Window]
-BackgroundAlternate=${base}
-BackgroundNormal=${surface0}
+BackgroundAlternate=${surface0}
+BackgroundNormal=${base}
 DecorationFocus=${accent}
 DecorationHover=${text}
 ForegroundActive=${text}
@@ -149,7 +149,7 @@ inactiveForeground=${subtext}
 
 [Colors:Button][Inactive]
 BackgroundAlternate=${surface0}
-BackgroundNormal=${base}
+BackgroundNormal=${island1}
 DecorationFocus=${accent}
 DecorationHover=${text}
 ForegroundActive=${subtext}
@@ -180,12 +180,12 @@ BackgroundAlternate=${inactive_selection}
 BackgroundNormal=${inactive_selection}
 DecorationFocus=${accent}
 DecorationHover=${subtext}
-ForegroundActive=${subtext}
-ForegroundInactive=${subtext}
+ForegroundActive=${text}
+ForegroundInactive=${text}
 ForegroundLink=${link}
 ForegroundNegative=${negative}
 ForegroundNeutral=${neutral}
-ForegroundNormal=${subtext}
+ForegroundNormal=${text}
 ForegroundPositive=${positive}
 ForegroundVisited=${visited}
 
@@ -218,8 +218,8 @@ ForegroundPositive=${positive}
 ForegroundVisited=${visited}
 
 [Colors:Window][Inactive]
-BackgroundAlternate=${base}
-BackgroundNormal=${surface0}
+BackgroundAlternate=${surface0}
+BackgroundNormal=${base}
 DecorationFocus=${accent}
 DecorationHover=${text}
 ForegroundActive=${subtext}

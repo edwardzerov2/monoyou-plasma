@@ -8,6 +8,14 @@ import re
 from string import Template
 
 ROOT = Path(__file__).resolve().parent
+THEMES = ("helius", "luna")
+COLORS = ("amber", "amethyst", "cobalt", "copper", "crimson", "lagoon", "pine", "rose", "slate")
+PALETTES = ROOT / "palettes"
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
 
 def rgb(color):
     if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
@@ -15,25 +23,48 @@ def rgb(color):
     return ",".join(str(int(color[index:index + 2], 16)) for index in (1, 3, 5))
 
 
-def render(template, variant, palette, semantic):
-    colors = {role: rgb(color) for role, color in {**palette, **semantic}.items()}
-    return template.substitute(variant=variant, variant_name=variant.title(), **colors)
+def render(template, mode, family, palettes, semantics):
+    palette = palettes[family]
+    semantic = {role: palettes[source]["step6"] for role, source in semantics.items()}
+    # Helius uses a dark accent for selections. Its semantic foregrounds need
+    # a lighter shade of the same families on that background.
+    selection_semantic = {
+        f"selection_{role}": palettes[source]["island1" if mode == "helius" else "step6"]
+        for role, source in semantics.items()
+    }
+    roles = {
+        **palette,
+        **semantic,
+        **selection_semantic,
+        "selection_text": palette["base"] if mode == "helius" else palette["text"],
+        "inactive_selection": palette["overlay0"],
+    }
+    colors = {role: rgb(color) for role, color in roles.items()}
+    return template.substitute(
+        variant=f"{mode}-{family}",
+        variant_name=f"{mode.title()} {family.title()}",
+        **colors,
+    )
 
 
 def main():
-    template = Template((ROOT / "src" / "color-scheme.colors.in").read_text(encoding="utf-8"))
-    palettes_dir = ROOT / "palettes"
-    tonal = json.loads((palettes_dir / "tonal.json").read_text(encoding="utf-8"))
-    semantic = json.loads((palettes_dir / "semantic.json").read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--variant", choices=("all", *tonal), default="all")
+    parser.add_argument("-t", "--theme", type=str.lower, choices=("all", *THEMES), default="all")
+    parser.add_argument("-c", "--color", type=str.lower, choices=("all", *COLORS), default="all")
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "color-schemes")
     args = parser.parse_args()
 
-    variants = tonal if args.variant == "all" else (args.variant,)
+    themes = THEMES if args.theme == "all" else (args.theme,)
+    families = COLORS if args.color == "all" else (args.color,)
+    template = Template((ROOT / "src" / "color-scheme.colors.in").read_text(encoding="utf-8"))
     try:
-        schemes = {name: render(template, name, tonal[name], semantic) for name in variants}
-    except (KeyError, ValueError) as error:
+        semantics = load_json(PALETTES / "semantic.json")
+        schemes = {}
+        for mode in themes:
+            palettes = {name: load_json(PALETTES / mode / f"{name}.json") for name in COLORS}
+            for family in families:
+                schemes[f"{mode}-{family}"] = render(template, mode, family, palettes, semantics)
+    except (KeyError, ValueError, OSError) as error:
         parser.error(f"Invalid preset or palette: {error}")
 
     args.output.mkdir(parents=True, exist_ok=True)

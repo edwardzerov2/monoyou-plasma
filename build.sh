@@ -2,29 +2,31 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: %s [-t|--theme cold|neutral|warm|all]\n' "${0##*/}"
+    printf '%s\n' \
+        "Usage: ${0##*/} [-t|--theme helius|luna|all] [-c|--color COLOR|all]" \
+        'Colors: amber, amethyst, cobalt, copper, crimson, lagoon, pine, rose, slate.' \
+        'The default is all 18 combinations.'
 }
 
-variant=all
-if (( $# )); then
+theme=all
+color=all
+while (( $# )); do
     case $1 in
         -t|--theme)
-            if (( $# != 2 )); then
-                usage >&2
-                exit 2
-            fi
-            variant=${2,,}
+            if (( $# < 2 )); then usage >&2; exit 2; fi
+            theme=${2,,}
+            shift
             ;;
-        -h|--help)
-            usage
-            exit 0
+        -c|--color)
+            if (( $# < 2 )); then usage >&2; exit 2; fi
+            color=${2,,}
+            shift
             ;;
-        *)
-            usage >&2
-            exit 2
-            ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
     esac
-fi
+    shift
+done
 
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 data_dir=${XDG_DATA_HOME:-}
@@ -32,7 +34,7 @@ data_dir=${XDG_DATA_HOME:-}
 
 build_dir=$(mktemp -d)
 trap 'rm -rf -- "$build_dir"' EXIT
-generated=$(python3 "$project_dir/build.py" --variant "$variant" --output "$build_dir")
+generated=$(python3 "$project_dir/build.py" --theme "$theme" --color "$color" --output "$build_dir")
 mapfile -t schemes <<< "$generated"
 install -Dm644 -t "$data_dir/color-schemes" -- "${schemes[@]}"
 

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,9 +53,27 @@ class ColorSchemes(unittest.TestCase):
                         self.assertEqual(scheme["Colors:View"]["BackgroundAlternate"], rgb(palette["island1"]))
                         self.assertEqual(scheme["Colors:Selection"]["BackgroundNormal"], rgb(palette["accent"]))
                         self.assertEqual(scheme["Colors:Window"]["ForegroundInactive"], rgb(palette["subtext"]))
+                        amount = float(scheme["KDE"]["frameContrast"])
+                        self.assertGreaterEqual(amount, 0.0)
+                        self.assertLessEqual(amount, 1.0)
+                        base, text, border = (tuple(map(int, rgb(palette[role]).split(","))) for role in ("base", "text", "overlay2"))
+                        mixed = [round(a + (b - a) * amount) for a, b in zip(base, text)]
+                        self.assertLessEqual(max(abs(actual - target) for actual, target in zip(mixed, border)), 4)
                         for role, color in (("Background", "base"), ("Foreground", "text"), ("Blend", "text")):
                             self.assertEqual(scheme["WM"][f"active{role}"], rgb(palette[color]))
                             self.assertEqual(scheme["WM"][f"inactive{role}"], rgb(palette[color]))
+
+
+    def test_popup_and_panel_outlines_use_native_frame_color(self):
+        for name in ("dialogs/background.svg", "widgets/panel-background.svg", "solid/widgets/panel-background.svg"):
+            with self.subTest(asset=name):
+                svg = ET.parse(ROOT / "plasma" / "monoyou" / name)
+                outlines = [element for element in svg.iter() if element.get("class") == "ColorScheme-Frame"]
+                self.assertEqual(len(outlines), 8)
+                for outline in outlines:
+                    self.assertEqual(outline.get("fill"), "currentColor")
+                    self.assertEqual(float(outline.get("opacity", "1")), 1.0)
+                self.assertFalse(any(element.get("class") == "ColorScheme-Text" and element.get("opacity") in (".16", "0.16") for element in svg.iter()))
 
 
 if __name__ == "__main__":

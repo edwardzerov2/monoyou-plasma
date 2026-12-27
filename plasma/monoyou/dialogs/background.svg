@@ -13,6 +13,10 @@
                 color:#eff0f1;
                 stop-color:#eff0f1;
             }
+            .ColorScheme-Frame {
+                color:#c6c8c9;
+                stop-color:#c6c8c9;
+            }
         </style>
     <linearGradient id="shadow-side" gradientUnits="userSpaceOnUse">
       <stop id="stop1762" offset="0" style="stop-color:#000;stop-opacity:.2"/>
@@ -42,19 +46,19 @@
   <rect id="hint-tile-center" height="5" style="fill:#ff6600" width="5" x="0" y="0"/>
   <g id="top">
     <rect x="12" y="10" width="20" height="12" fill="currentColor" class="ColorScheme-Background"/>
-    <rect x="12" y="10" width="20" height="1" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+    <rect x="12" y="10" width="20" height="1" fill="currentColor" class="ColorScheme-Frame"/>
   </g>
   <g id="bottom">
     <rect x="12" y="42" width="20" height="12" fill="currentColor" class="ColorScheme-Background"/>
-    <rect x="12" y="53" width="20" height="1" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+    <rect x="12" y="53" width="20" height="1" fill="currentColor" class="ColorScheme-Frame"/>
   </g>
   <g id="left">
     <rect x="0" y="22" width="12" height="20" fill="currentColor" class="ColorScheme-Background"/>
-    <rect x="0" y="22" width="1" height="20" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+    <rect x="0" y="22" width="1" height="20" fill="currentColor" class="ColorScheme-Frame"/>
   </g>
   <g id="right">
     <rect x="32" y="22" width="12" height="20" fill="currentColor" class="ColorScheme-Background"/>
-    <rect x="43" y="22" width="1" height="20" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+    <rect x="43" y="22" width="1" height="20" fill="currentColor" class="ColorScheme-Frame"/>
   </g>
   <g id="center">
     <rect x="12" y="22" width="20" height="20" fill="currentColor" class="ColorScheme-Background"/>
@@ -62,25 +66,25 @@
   <g id="topleft">
     <g transform="translate(0 10)">
       <path d="M 0,12 A 12,12 0 0 1 12,0 V 12 Z" fill="currentColor" class="ColorScheme-Background"/>
-      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" class="ColorScheme-Frame"/>
     </g>
   </g>
   <g id="topright">
     <g transform="translate(44 10) scale(-1 1)">
       <path d="M 0,12 A 12,12 0 0 1 12,0 V 12 Z" fill="currentColor" class="ColorScheme-Background"/>
-      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" class="ColorScheme-Frame"/>
     </g>
   </g>
   <g id="bottomleft">
     <g transform="translate(0 54) scale(1 -1)">
       <path d="M 0,12 A 12,12 0 0 1 12,0 V 12 Z" fill="currentColor" class="ColorScheme-Background"/>
-      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" class="ColorScheme-Frame"/>
     </g>
   </g>
   <g id="bottomright">
     <g transform="translate(44 54) scale(-1 -1)">
       <path d="M 0,12 A 12,12 0 0 1 12,0 V 12 Z" fill="currentColor" class="ColorScheme-Background"/>
-      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" opacity=".16" class="ColorScheme-Text"/>
+      <path d="M 0,12 A 12,12 0 0 1 12,0 V 1 A 11,11 0 0 0 1,12 Z" fill="currentColor" class="ColorScheme-Frame"/>
     </g>
   </g>
   <rect id="hint-top-margin" height="4" style="fill:#ff00ff;stroke-width:0.999996" width="4" x="20" y="10"/>

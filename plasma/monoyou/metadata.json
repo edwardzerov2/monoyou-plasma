@@ -16,7 +16,7 @@
         "Id": "monoyou",
         "License": "GPLv2",
         "Name": "MonoYou",
-        "Version": "0.1.9",
+        "Version": "0.1.10",
         "Website": "https://github.com/edwardzerov2/monoyou-plasma"
     },
     "X-Plasma-API": "5.0"

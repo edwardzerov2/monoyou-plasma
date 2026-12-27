@@ -69,6 +69,8 @@ Semantic colors use `step6` from Cobalt (links), Amethyst (visited links), Pine 
 
 Window and titlebar backgrounds use `base`; buttons and editable views (including search fields) use `island1`. Normal and alternate view backgrounds match, keeping list rows uniform. Active and inactive window color sets, including selections, use identical values. Secondary text retains its own `subtext` role.
 
+The shared Plasma Style uses the KSvg `ColorScheme-Frame` role (KDE Frameworks 6.20 or newer) for popup and panel outlines. Each generated scheme calibrates `frameContrast` to approximate `overlay2` without duplicating the Style. Some Qt application frames also use this setting.
+
 Check all 18 generated schemes with:
 
 ```bash

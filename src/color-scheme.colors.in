@@ -123,7 +123,7 @@ shadeSortColumn=true
 
 [KDE]
 contrast=4
-frameContrast=0.2
+frameContrast=${frame_contrast}
 
 [WM]
 activeBackground=${base}

@@ -23,6 +23,19 @@ def rgb(color):
     return ",".join(str(int(color[index:index + 2], 16)) for index in (1, 3, 5))
 
 
+def frame_contrast(palette):
+    # KSvg Frame uses a linear blend of the window background and foreground.
+    # Project overlay2 onto that RGB line to find the closest shared contrast.
+    base, text, border = (tuple(map(int, rgb(palette[role]).split(","))) for role in ("base", "text", "overlay2"))
+    direction = tuple(foreground - background for background, foreground in zip(base, text))
+    offset = tuple(target - background for background, target in zip(base, border))
+    denominator = sum(channel * channel for channel in direction)
+    if not denominator:
+        raise ValueError("Frame contrast requires distinct base and text colors")
+    amount = sum(a * b for a, b in zip(offset, direction)) / denominator
+    return max(0.0, min(1.0, amount))
+
+
 def render(template, mode, family, palettes, semantics):
     palette = palettes[family]
     semantic = {role: palettes[source]["step6"] for role, source in semantics.items()}
@@ -42,6 +55,7 @@ def render(template, mode, family, palettes, semantics):
     scheme = template.substitute(
         variant=f"{mode}-{family}",
         variant_name=f"{mode.title()} {family.title()}",
+        frame_contrast=f"{frame_contrast(palette):.6f}",
         **colors,
     )
     # Mirror all active color sets exactly, so no foreground, background or

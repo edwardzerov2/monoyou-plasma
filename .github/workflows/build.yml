@@ -40,3 +40,39 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
+
+  release-v2:
+    name: Replace MonoYou Plasma 2.0.0
+    needs: validate
+    if: github.repository == 'edwardzerov2/monoyou-plasma' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Replace MonoYou Plasma v2.0.0 with color pairs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the validated release commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the nine color pairs and shared Style
+        run: |
+          python3 build.py --package --output dist
+          cd dist
+          sha256sum monoyou-plasma-*.tar.gz > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 10
+      - name: Replace the approved release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=108086ec2521fd0c35af509d0467852007432b9d
+          tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v2.0.0" --jq '.object.sha')
+          test "$tag_sha" = "$previous"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v2.0.0" | jq -e '.tag_name == "v2.0.0" and (.draft == false) and (.prerelease == false) and (.immutable != true)' >/dev/null
+          gh release delete v2.0.0 --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          gh release create v2.0.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "MonoYou Plasma 2.0.0" \
+            --notes-file .github/release-notes/v2.0.0.md \
+            --latest \
+            dist/monoyou-plasma-*.tar.gz dist/SHA256SUMS

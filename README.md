@@ -27,9 +27,9 @@ Download the [latest release](https://github.com/edwardzerov2/monoyou-plasma/rel
 bash install.sh -c cobalt
 ```
 
-The installer supports both the existing Helius/Luna mode archives and the new paired color-family archives. Omit the color filter to install all 18 schemes and the shared Plasma Style. Use `-t helius` or `-t luna` for a single mode, or `--schemes-only` / `--style-only` for individual components.
+Choose a color-family archive containing Helius and Luna together, plus the separate shared Plasma Style archive. The installer also recognizes the previous mode archive layout. Omit the color filter to install all 18 schemes and the shared Plasma Style. Use `-t helius` or `-t luna` for a single mode, or `--schemes-only` / `--style-only` for individual components.
 
-For manual installation, extract the color scheme archive into `${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/` and the shared Style archive into `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. Select the installed components in System Settings. Cursor, folder, Konsole and GTK themes are installed separately from their respective repositories.
+For manual installation, extract the color scheme archive into `${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/` and the shared Style archive into `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. Select the installed components in System Settings. Download `SHA256SUMS` alongside the archives to verify them with `sha256sum --ignore-missing -c SHA256SUMS`. Cursor, folder, Konsole and GTK themes are installed separately from their respective repositories.
 
 The shared Style uses KDE Frameworks 6.20 or newer for the frame color role.
 

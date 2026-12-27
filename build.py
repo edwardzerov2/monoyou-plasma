@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Build KDE Plasma color schemes from the MonoYou palettes."""
+"""Build KDE Plasma color schemes and portable release packages."""
 
 import argparse
+import gzip
+import io
 import json
 from pathlib import Path
 import re
 from string import Template
+import tarfile
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 THEMES = ("helius", "luna")
@@ -69,12 +73,61 @@ def render(template, mode, family, palettes, semantics):
     return scheme.rstrip() + "\n\n" + "\n\n".join(inactive) + "\n"
 
 
+def write_package(path, members):
+    """Write a reproducible, portable tar.gz with no host metadata."""
+    with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+            for name, contents in members:
+                info = tarfile.TarInfo(name)
+                if contents is None:
+                    info.type = tarfile.DIRTYPE
+                    info.mode = 0o755
+                    archive.addfile(info)
+                else:
+                    info.size = len(contents)
+                    info.mode = 0o644
+                    archive.addfile(info, io.BytesIO(contents))
+
+
+def package_themes(output, schemes):
+    """Keep Helius, Luna, and their shared Plasma Style separate."""
+    output.mkdir(parents=True, exist_ok=True)
+    style = ROOT / "plasma" / "monoyou"
+    names = [f"monoyou-plasma-{mode}.tar.gz" for mode in THEMES] + ["monoyou-plasma-style.tar.gz"]
+    with TemporaryDirectory(prefix=".monoyou-package-", dir=output) as temp:
+        stage = Path(temp)
+        for mode, name in zip(THEMES, names):
+            entries = [
+                (f"monoyou-{key}.colors", scheme.encode("utf-8"))
+                for key, scheme in sorted(schemes.items()) if key.startswith(f"{mode}-")
+            ]
+            write_package(stage / name, entries)
+
+        entries = []
+        for path in [style, *sorted(style.rglob("*"))]:
+            if path.is_symlink() or (not path.is_file() and not path.is_dir()):
+                raise ValueError(f"Unsupported package member: {path}")
+            name = path.relative_to(style.parent).as_posix()
+            entries.append((name, path.read_bytes() if path.is_file() else None))
+        write_package(stage / names[-1], entries)
+
+        # Finish building all archives before replacing any previous output.
+        for name in names:
+            path = output / name
+            (stage / name).replace(path)
+            print(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-t", "--theme", type=str.lower, choices=("all", *THEMES), default="all")
     parser.add_argument("-c", "--color", type=str.lower, choices=("all", *COLORS), default="all")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "color-schemes")
+    parser.add_argument("--package", action="store_true", help="Create the three complete release archives instead of individual schemes.")
+    parser.add_argument("--output", type=Path, help="Output directory (default: dist/color-schemes, or dist for packages).")
     args = parser.parse_args()
+    if args.package and (args.theme != "all" or args.color != "all"):
+        parser.error("--package requires all modes and colors")
+    output = args.output if args.output is not None else ROOT / "dist" / ("" if args.package else "color-schemes")
 
     themes = THEMES if args.theme == "all" else (args.theme,)
     families = COLORS if args.color == "all" else (args.color,)
@@ -89,11 +142,17 @@ def main():
     except (KeyError, ValueError, OSError) as error:
         parser.error(f"Invalid preset or palette: {error}")
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    for name, scheme in schemes.items():
-        path = args.output / f"monoyou-{name}.colors"
-        path.write_text(scheme, encoding="utf-8")
-        print(path)
+    try:
+        if args.package:
+            package_themes(output, schemes)
+        else:
+            output.mkdir(parents=True, exist_ok=True)
+            for name, scheme in schemes.items():
+                path = output / f"monoyou-{name}.colors"
+                path.write_text(scheme, encoding="utf-8")
+                print(path)
+    except (ValueError, OSError) as error:
+        parser.error(f"Build failed: {error}")
 
 
 if __name__ == "__main__":

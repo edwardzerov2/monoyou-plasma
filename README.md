@@ -77,6 +77,32 @@ Check all 18 generated schemes with:
 python3 tests/test_color_schemes.py
 ```
 
+## Release packages
+
+To build the complete set of archives without installing anything:
+
+```bash
+python3 build.py --package --output dist
+```
+
+The command creates three reproducible archives:
+
+| Archive | Contents |
+| :--- | :--- |
+| `monoyou-plasma-helius.tar.gz` | Nine Helius `.colors` files |
+| `monoyou-plasma-luna.tar.gz` | Nine Luna `.colors` files |
+| `monoyou-plasma-style.tar.gz` | Shared `monoyou/` Plasma Style, including metadata and license |
+
+The [build workflow](.github/workflows/build.yml) validates the source on pushes to `main` and pull requests. Build a downloadable artifact on demand in **Actions → Build MonoYou Plasma → Run workflow**, or when pushing a version tag beginning with `v`. The three archives are bundled in the `monoyou-plasma-packages` workflow artifact and are not automatically published as a GitHub Release.
+
+Run all local checks with:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+The old release installer targets the previous color system; it must be migrated before a new stable release replaces the latest legacy release.
+
 ## Credits
 
 The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma/monoyou/COPYING).

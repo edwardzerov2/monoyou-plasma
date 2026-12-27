@@ -1,5 +1,6 @@
 """Regression checks for the generated Helius and Luna color schemes."""
 import configparser
+import gzip
 import json
 from pathlib import Path
 import subprocess
@@ -63,6 +64,16 @@ class ColorSchemes(unittest.TestCase):
                             self.assertEqual(scheme["WM"][f"active{role}"], rgb(palette[color]))
                             self.assertEqual(scheme["WM"][f"inactive{role}"], rgb(palette[color]))
 
+
+    def test_shared_style_svg_assets_are_valid_xml(self):
+        for path in (ROOT / "plasma" / "monoyou").rglob("*.svg*"):
+            with self.subTest(asset=path.relative_to(ROOT)):
+                if path.suffix == ".svgz":
+                    with gzip.open(path, "rb") as source:
+                        root = ET.parse(source).getroot()
+                else:
+                    root = ET.parse(path).getroot()
+                self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
 
     def test_popup_and_panel_outlines_use_native_frame_color(self):
         for name in ("dialogs/background.svg", "widgets/panel-background.svg", "solid/widgets/panel-background.svg"):

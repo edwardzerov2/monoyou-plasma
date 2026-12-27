@@ -56,6 +56,29 @@ The packages from the previous color system are still available on the [Releases
 
 Select the installed components in KDE System Settings. The optional MonoYou Folder Icons require Papirus-Dark as a fallback.
 
+### From source
+
+Clone the repository:
+
+```bash
+git clone https://github.com/edwardzerov2/monoyou-plasma.git
+cd monoyou-plasma
+```
+
+The previous build commands are shown below for reference. The build script is being reviewed for Helius and Luna.
+
+```bash
+bash build.sh
+```
+
+To select a single legacy variant:
+
+```bash
+bash build.sh --theme VARIANT
+```
+
+Replace `VARIANT` with `cold`, `neutral`, `warm`, or `all`. These are the previous palette names, not the new Helius and Luna variants.
+
 ## Credits
 
 The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma-themes/monoyou/COPYING).

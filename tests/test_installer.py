@@ -25,6 +25,9 @@ class ReleaseInstaller(unittest.TestCase):
             for p in self.packages.glob("*.tar.gz")
         ]
         self.release.write_text(json.dumps({"tag_name": "v2.0.0", "draft": False, "prerelease": False, "assets": self.assets}))
+        self.manifest = self.root / "SHA256SUMS"
+        self.manifest.write_text("".join(a["digest"].split(":")[1] + "  " + a["name"] + "\n" for a in self.assets))
+        self.requests = self.root / "requests"
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
         curl = bin_dir / "curl"
@@ -35,9 +38,18 @@ args=sys.argv[1:]
 url=next(x for x in args if x.startswith('https://'))
 target=args[args.index('-o')+1]
 root=Path(os.environ['FIXTURE_ROOT'])
-if url.endswith('/releases/latest'):
+with (root/'requests').open('a') as f:
+    print(url, file=f)
+if url.endswith('/latest/download/SHA256SUMS'):
+    source=root/'SHA256SUMS'
+    status=os.environ.get('MANIFEST_HTTP','200' if source.exists() else '404')
+    if '-w' in args:
+        print(status,end='')
+    if status != '200':
+        raise SystemExit(22)
+elif url.endswith('/releases/latest'):
     source=root/'release.json'
-elif '/releases/download/v2.0.0/' in url:
+elif '/releases/download/v2.0.0/' in url or '/releases/latest/download/' in url:
     source=root/'packages'/url.rsplit('/',1)[-1]
 else:
     raise SystemExit('Unexpected URL: '+url)
@@ -55,6 +67,7 @@ shutil.copyfile(source,target)
         self.install()
         self.assertEqual(len(list((self.data / "color-schemes").glob("*.colors"))), 18)
         self.assertTrue((self.data / "plasma/desktoptheme/monoyou/metadata.json").is_file())
+        self.assertNotIn("api.github.com", self.requests.read_text())
 
     def test_filtered_schemes_only(self):
         self.install("-t", "Luna", "-c", "Cobalt", "--schemes-only")
@@ -84,6 +97,7 @@ shutil.copyfile(source,target)
         self.assertFalse(self.data.exists())
 
     def test_current_mode_archives_still_install(self):
+        self.manifest.unlink()
         for mode in ("helius", "luna"):
             archive = self.packages / f"monoyou-plasma-{mode}.tar.gz"
             with tarfile.open(archive, "w:gz") as old:
@@ -100,18 +114,45 @@ shutil.copyfile(source,target)
                          {"monoyou-helius-cobalt.colors","monoyou-luna-cobalt.colors"})
 
     def test_incomplete_pairs_refused(self):
-        assets=[a for a in self.assets if a["name"]!="monoyou-plasma-amber.tar.gz"]
-        self.release.write_text(json.dumps({"tag_name":"v2.0.0","draft":False,"prerelease":False,"assets":assets}))
+        self.manifest.write_text("".join(line+"\n" for line in self.manifest.read_text().splitlines() if not line.endswith("monoyou-plasma-amber.tar.gz")))
         result=self.install(check=False)
         self.assertNotEqual(result.returncode,0)
         self.assertIn("Incomplete paired Plasma release",result.stderr)
         self.assertFalse(self.data.exists())
 
     def test_legacy_latest_is_rejected_before_installing_anything(self):
+        self.manifest.unlink()
         self.release.write_text(json.dumps({"tag_name": "v1.0.0", "draft": False, "prerelease": False, "assets": []}))
         result = self.install(check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("2.x stable release is not available", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_duplicate_checksum_refused(self):
+        self.manifest.write_text(self.manifest.read_text() + self.manifest.read_text().splitlines()[0] + "\n")
+        result=self.install("--style-only", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid SHA256SUMS", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_manifest_permission_error_never_falls_back(self):
+        self.env["MANIFEST_HTTP"]="403"
+        result=self.install(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("api.github.com", self.requests.read_text())
+        self.assertFalse(self.data.exists())
+
+    def test_missing_download_is_not_partially_installed(self):
+        (self.packages/"monoyou-plasma-style.tar.gz").unlink()
+        result=self.install("-c","cobalt", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.data.exists())
+
+    def test_missing_manifest_never_accepts_pair_metadata(self):
+        self.manifest.unlink()
+        result=self.install("-c","cobalt", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("checksum manifest unavailable",result.stderr)
         self.assertFalse(self.data.exists())
 
 

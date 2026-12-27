@@ -21,13 +21,13 @@ Monochromatic KDE Plasma themes for Helius and Luna. See the [MonoYou website](h
 
 ### From release
 
-Download the [latest release](https://github.com/edwardzerov2/monoyou-plasma/releases/latest), or clone the repository and run:
+Download the [latest release](https://github.com/edwardzerov2/monoyou-plasma/releases/latest), or use the installer (Bash, curl and Python 3.12+):
 
 ```bash
-bash install.sh -c cobalt
+curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- -c cobalt
 ```
 
-Choose a color-family archive containing Helius and Luna together, plus the separate shared Plasma Style archive. The installer also recognizes the previous mode archive layout. Omit the color filter to install all 18 schemes and the shared Plasma Style. Use `-t helius` or `-t luna` for a single mode, or `--schemes-only` / `--style-only` for individual components.
+Choose a color-family archive containing Helius and Luna together, plus the separate shared Plasma Style archive. The installer validates every downloaded archive with SHA-256 and also recognizes the previous mode archive layout. Omit the color filter to install all 18 schemes and the shared Plasma Style. Use `-t helius` or `-t luna` for a single mode, or `--schemes-only` / `--style-only` for individual components.
 
 For manual installation, extract the color scheme archive into `${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/` and the shared Style archive into `${XDG_DATA_HOME:-$HOME/.local/share}/plasma/desktoptheme/`. Select the installed components in System Settings. Download `SHA256SUMS` alongside the archives to verify them with `sha256sum --ignore-missing -c SHA256SUMS`. Cursor, folder, Konsole and GTK themes are installed separately from their respective repositories.
 

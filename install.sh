@@ -12,8 +12,10 @@ usage() {
 }
 
 download() {
+    local url=$1 output=$2
+    shift 2
     curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 \
-        --connect-timeout 10 --max-time 120 "$1" -o "$2"
+        --connect-timeout 10 --max-time 120 "$@" "$url" -o "$output"
 }
 
 package_tool() {
@@ -64,7 +66,27 @@ def replace_files(pairs):
             raise
 
 
-if operation == "release":
+def read_checksums(path):
+    values = {}
+    for line in Path(path).read_text(encoding="ascii").splitlines():
+        match = re.fullmatch(r"([0-9a-fA-F]{64}) [ *](monoyou-plasma-[a-z]+\.tar\.gz)", line)
+        if not match or match[2] in values:
+            sys.exit("Invalid SHA256SUMS manifest")
+        values[match[2]] = "sha256:" + match[1].lower()
+    return values
+
+
+if operation == "manifest":
+    checksums = read_checksums(args[0])
+    expected = {f"monoyou-plasma-{family}.tar.gz" for family in args[1:]} | {"monoyou-plasma-style.tar.gz"}
+    if set(checksums) != expected:
+        sys.exit("Incomplete paired Plasma release checksum manifest")
+elif operation == "manifest-asset":
+    checksums = read_checksums(args[0])
+    if args[1] not in checksums:
+        sys.exit(f"Missing release checksum: {args[1]}")
+    print(checksums[args[1]])
+elif operation == "release":
     release = json.loads(Path(args[0]).read_text())
     tag = release["tag_name"]
     match = re.fullmatch(r"[vV]?(\d+)\.\d+\.\d+", tag)
@@ -76,12 +98,17 @@ elif operation == "asset":
     release = json.loads(Path(release_file).read_text())
     for asset in release["assets"]:
         if asset["name"] == name and asset.get("state", "uploaded") == "uploaded":
-            print(asset.get("digest") or "")
+            digest = asset.get("digest")
+            if not digest:
+                sys.exit(f"Missing release checksum: {name}")
+            print(digest)
             break
     else:
         sys.exit(f"Stable release asset unavailable: {name}")
 elif operation == "extract":
     archive, destination, digest = args
+    if not digest:
+        sys.exit("Missing release asset checksum")
     if digest:
         if not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest):
             sys.exit("Unsupported release asset digest")
@@ -136,17 +163,24 @@ PYTHON
 }
 
 fetch_package() {
-    local name=$1 digest
-    digest=$(package_tool asset "$work/release.json" "$name")
+    local name=$1 digest url
+    if [[ $method == manifest ]]; then
+        digest=$(package_tool manifest-asset "$work/SHA256SUMS" "$name")
+        url="$release_base/latest/download/$name"
+    else
+        digest=$(package_tool asset "$work/release.json" "$name")
+        url="$release_base/download/$release_tag/$name"
+    fi
     unpacked="$work/${name%.tar.gz}"
-    download "https://github.com/edwardzerov2/monoyou-plasma/releases/download/$release_tag/$name" "$work/$name"
+    download "$url" "$work/$name"
     mkdir -- "$unpacked"
     package_tool extract "$work/$name" "$unpacked" "$digest"
 }
 
 main() {
     local theme=all color=all schemes=true style=true target=all
-    local work data release_tag unpacked mode family scheme layout
+    local work data release_tag unpacked mode family scheme layout method status
+    local release_base="https://github.com/edwardzerov2/monoyou-plasma/releases"
     local -a families=(amber amethyst cobalt copper crimson lagoon pine rose slate)
     local -a modes=(helius luna) files=() expected=()
     while (( $# )); do
@@ -176,10 +210,28 @@ main() {
     trap "rm -rf -- $(printf '%q' "$work")" EXIT
     trap 'exit 1' HUP INT TERM
 
-    download 'https://api.github.com/repos/edwardzerov2/monoyou-plasma/releases/latest' "$work/release.json"
-    release_tag=$(package_tool release "$work/release.json")
-    if [[ $schemes == true ]]; then
+    # Current paired releases expose an explicit checksum manifest. Avoid the
+    # unauthenticated API (which can be rate limited or return stale metadata).
+    # Only a confirmed HTTP 404 permits checking for the old mode layout.
+    if status=$(download "$release_base/latest/download/SHA256SUMS" "$work/SHA256SUMS" -w '%{http_code}'); then
+        package_tool manifest "$work/SHA256SUMS" "${families[@]}"
+        method=manifest
+        release_tag="latest stable release"
+        layout=paired
+    elif [[ $status == 404 ]]; then
+        method=api
+        download 'https://api.github.com/repos/edwardzerov2/monoyou-plasma/releases/latest' "$work/release.json"
+        release_tag=$(package_tool release "$work/release.json")
         layout=$(package_tool layout "$work/release.json" "${families[@]}")
+        if [[ $layout != legacy ]]; then
+            printf 'Paired Plasma release checksum manifest unavailable.\n' >&2
+            return 1
+        fi
+    else
+        printf 'Could not download the release checksum manifest (HTTP %s).\n' "$status" >&2
+        return 1
+    fi
+    if [[ $schemes == true ]]; then
         if [[ $layout == paired ]]; then
             for family in "${families[@]}"; do
                 [[ $color == all || $family == "$color" ]] || continue

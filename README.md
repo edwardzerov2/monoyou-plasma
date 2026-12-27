@@ -51,7 +51,7 @@ Requires Git, Bash and Python 3.
 ```bash
 git clone https://github.com/edwardzerov2/monoyou-plasma.git
 cd monoyou-plasma
-bash build.sh -c cobalt
+bash setup.sh -c cobalt
 ```
 
 Omit `-c` to install all families. Use `-t helius` or `-t luna` to limit installation to one mode.

@@ -37,14 +37,22 @@ def render(template, mode, family, palettes, semantics):
         **semantic,
         **selection_semantic,
         "selection_text": palette["base"] if mode == "helius" else palette["text"],
-        "inactive_selection": palette["overlay0"],
     }
     colors = {role: rgb(color) for role, color in roles.items()}
-    return template.substitute(
+    scheme = template.substitute(
         variant=f"{mode}-{family}",
         variant_name=f"{mode.title()} {family.title()}",
         **colors,
     )
+    # Mirror all active color sets exactly, so no foreground, background or
+    # selection changes merely because a window loses focus. ForegroundInactive
+    # remains the semantic secondary-text role, not a window-focus state.
+    inactive = []
+    for group in scheme.strip().split("\n\n"):
+        header, *entries = group.splitlines()
+        if header.startswith("[Colors:") and header.endswith("]"):
+            inactive.append("\n".join([f"{header}[Inactive]", *entries]))
+    return scheme.rstrip() + "\n\n" + "\n\n".join(inactive) + "\n"
 
 
 def main():

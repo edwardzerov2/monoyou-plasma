@@ -67,6 +67,14 @@ python3 build.py -t helius -c all --output dist/color-schemes
 
 Semantic colors use `step6` from Cobalt (links), Amethyst (visited links), Pine (positive), Crimson (negative), and Amber (warnings), shared across color families in each mode. Helius selection foregrounds use lighter shades for contrast on its dark accent.
 
+Window and titlebar backgrounds use `base`; buttons and editable views (including search fields) use `island1`. Active and inactive window color sets, including selections, use identical values. Secondary text retains its own `subtext` role.
+
+Check all 18 generated schemes with:
+
+```bash
+python3 tests/test_color_schemes.py
+```
+
 ## Credits
 
 The Plasma Style is derived from [Darkly 0.5.44](https://github.com/Bali10050/Darkly) and retains its original [GNU General Public License version 2](plasma/monoyou/COPYING).

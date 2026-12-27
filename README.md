@@ -23,7 +23,7 @@ This checklist tracks the Helius and Luna variants. ✓ = ready; — = not avail
 | Cursor Themes | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | — | — |
 | Folder Icons | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | — | — |
 | Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) | — | — |
-| GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | — | — |
+| GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | ✓ | ✓ |
 
 The color schemes and shared Plasma Style are available in version 2.0. Window Decorations, Application Style and Global Theme have not been released yet.
 

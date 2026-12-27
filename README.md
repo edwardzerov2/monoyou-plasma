@@ -24,7 +24,7 @@ The optional **Semantic** edition introduces muted colors to terminal palettes a
 | Plasma Style | [MonoYou Plasma](plasma-themes/monoyou/) | Available |
 | Cursor Themes | [MonoYou Cursors](https://github.com/edwardzerov2/monoyou-cursors) | Available |
 | Folder Icons | [MonoYou Folders](https://github.com/edwardzerov2/monoyou-folders) | Available |
-| Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/konsole) | Available |
+| Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) | Available |
 | GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | Available |
 
 External components are maintained independently and integrated through the MonoYou Plasma installer.

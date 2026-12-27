@@ -6,7 +6,7 @@ A monochromatic theme for KDE Plasma, part of the [MonoYou ecosystem](https://ed
 
 The new color system combines nine color families with two modes: **Helius** (light) and **Luna** (dark). Each component follows the same palette to keep the desktop visually consistent.
 
-The previous theme files and releases remain available while the project is being updated to the new color system.
+Version 2.0 introduces the Helius and Luna color system. Previous releases remain available.
 
 ## Components
 
@@ -15,8 +15,8 @@ This checklist tracks the Helius and Luna variants. ✓ = ready; — = not avail
 | Component | Repository | Helius | Luna |
 | :--- | :--- | :---: | :---: |
 | Color palettes | [MonoYou Colors](https://github.com/edwardzerov2/monoyou-colors) | ✓ | ✓ |
-| Plasma Color Schemes | [MonoYou Plasma](src/color-scheme.colors.in) | — | — |
-| Plasma Style | [MonoYou Plasma](plasma/monoyou/) | — | — |
+| Plasma Color Schemes | [MonoYou Plasma](src/color-scheme.colors.in) | ✓ | ✓ |
+| Plasma Style | [MonoYou Plasma](plasma/monoyou/) | ✓ | ✓ |
 | Window Decorations | — | — | — |
 | Application Style | — | — | — |
 | Global Theme | — | — | — |
@@ -25,11 +25,19 @@ This checklist tracks the Helius and Luna variants. ✓ = ready; — = not avail
 | Konsole Color Schemes | [MonoYou Themes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) | — | — |
 | GTK Themes | [MonoYou GNOME](https://github.com/edwardzerov2/monoyou-gnome) | — | — |
 
-The new color schemes can be built from source for testing. Visual validation of Plasma Style and the schemes is pending. Window Decorations, Application Style and Global Theme have not been released yet.
+The color schemes and shared Plasma Style are available in version 2.0. Window Decorations, Application Style and Global Theme have not been released yet.
 
 ## Installation
 
-The release installer is being revised for the Helius and Luna palette system. Source builds are available for testing.
+### From release
+
+Download the three archives from the [2.0 release](https://github.com/edwardzerov2/monoyou-plasma/releases/tag/v2.0.0), or run the installer from a local clone:
+
+```bash
+bash install.sh -t all -c all
+```
+
+Use `-t helius|luna|all` and `-c COLOR|all` to select the schemes. The default installs all 18 schemes and the shared Plasma Style. Use `--schemes-only` or `--style-only` to install components separately. The installer downloads and validates the stable Plasma 2.x packages; other MonoYou components are not installed by this script.
 
 ### Previous version
 
@@ -93,7 +101,7 @@ The command creates three reproducible archives:
 | `monoyou-plasma-luna.tar.gz` | Nine Luna `.colors` files |
 | `monoyou-plasma-style.tar.gz` | Shared `monoyou/` Plasma Style, including metadata and license |
 
-The [build workflow](.github/workflows/build.yml) validates the source on pushes to `main` and pull requests. Build a downloadable artifact on demand in **Actions → Build MonoYou Plasma → Run workflow**, or when pushing a version tag beginning with `v`. The three archives are bundled in the `monoyou-plasma-packages` workflow artifact and are not automatically published as a GitHub Release.
+The [build workflow](.github/workflows/build.yml) validates the source on pushes to `main` and pull requests. Build a downloadable artifact on demand in **Actions → Build MonoYou Plasma → Run workflow**, or when pushing a version tag beginning with `v`. The three archives are bundled in the `monoyou-plasma-packages` workflow artifact. The 2.0 release is published by its dedicated release job; ordinary builds do not publish releases.
 
 Run all local checks with:
 
@@ -101,7 +109,7 @@ Run all local checks with:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The old release installer targets the previous color system; it must be migrated before a new stable release replaces the latest legacy release.
+The 2.0 installer uses the new package names. The previous Cold, Neutral and Warm packages remain available from [v1.0.0](https://github.com/edwardzerov2/monoyou-plasma/releases/tag/v1.0.0) for manual installation.
 
 ## Credits
 

@@ -1,0 +1,94 @@
+"""Exercise the release installer against disposable, verified release fixtures."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ReleaseInstaller(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.packages = self.root / "packages"
+        subprocess.run([sys.executable, str(ROOT / "build.py"), "--package", "--output", str(self.packages)], check=True, capture_output=True)
+        self.release = self.root / "release.json"
+        self.assets = [
+            {"name": p.name, "state": "uploaded", "digest": "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()}
+            for p in self.packages.glob("*.tar.gz")
+        ]
+        self.release.write_text(json.dumps({"tag_name": "v2.0.0", "draft": False, "prerelease": False, "assets": self.assets}))
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        curl = bin_dir / "curl"
+        curl.write_text("""#!/usr/bin/env python3
+import os,sys,shutil
+from pathlib import Path
+args=sys.argv[1:]
+url=next(x for x in args if x.startswith('https://'))
+target=args[args.index('-o')+1]
+root=Path(os.environ['FIXTURE_ROOT'])
+if url.endswith('/releases/latest'):
+    source=root/'release.json'
+elif '/releases/download/v2.0.0/' in url:
+    source=root/'packages'/url.rsplit('/',1)[-1]
+else:
+    raise SystemExit('Unexpected URL: '+url)
+shutil.copyfile(source,target)
+""")
+        curl.chmod(0o755)
+        self.env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
+                    "FIXTURE_ROOT": str(self.root), "XDG_DATA_HOME": str(self.root / "data")}
+        self.data = self.root / "data"
+
+    def install(self, *args, check=True):
+        return subprocess.run(["bash", str(ROOT / "install.sh"), *args], env=self.env, capture_output=True, text=True, check=check)
+
+    def test_default_install_includes_all_schemes_and_shared_style(self):
+        self.install()
+        self.assertEqual(len(list((self.data / "color-schemes").glob("*.colors"))), 18)
+        self.assertTrue((self.data / "plasma/desktoptheme/monoyou/metadata.json").is_file())
+
+    def test_filtered_schemes_only(self):
+        self.install("-t", "Luna", "-c", "Cobalt", "--schemes-only")
+        self.assertEqual([p.name for p in (self.data / "color-schemes").iterdir()], ["monoyou-luna-cobalt.colors"])
+        self.assertFalse((self.data / "plasma").exists())
+
+    def test_style_only(self):
+        self.install("--style-only")
+        self.assertTrue((self.data / "plasma/desktoptheme/monoyou/widgets/panel-background.svg").is_file())
+        self.assertFalse((self.data / "color-schemes").exists())
+
+    def test_existing_schemes_replaced_without_deleting_unrelated_files(self):
+        target = self.data / "color-schemes"
+        target.mkdir(parents=True)
+        (target / "other.colors").write_text("keep")
+        (target / "monoyou-luna-cobalt.colors").write_text("old")
+        self.install("-t", "luna", "-c", "cobalt", "--schemes-only")
+        self.assertEqual((target / "other.colors").read_text(), "keep")
+        self.assertIn("Name=MonoYou Luna Cobalt", (target / "monoyou-luna-cobalt.colors").read_text())
+
+    def test_checksum_failure_does_not_install_partial_release(self):
+        path = self.packages / "monoyou-plasma-style.tar.gz"
+        path.write_bytes(b"corrupt")
+        result = self.install(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("checksum mismatch", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_legacy_latest_is_rejected_before_installing_anything(self):
+        self.release.write_text(json.dumps({"tag_name": "v1.0.0", "draft": False, "prerelease": False, "assets": []}))
+        result = self.install(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("2.x stable release is not available", result.stderr)
+        self.assertFalse(self.data.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

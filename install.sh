@@ -97,13 +97,27 @@ elif operation == "extract":
                 sys.exit(f"Unsafe archive member: {member.name}")
             seen.add(name)
         package.extractall(destination, filter="data")
+elif operation == "layout":
+    release = json.loads(Path(args[0]).read_text())
+    families = args[1:]
+    assets = {a["name"] for a in release["assets"] if a.get("state", "uploaded") == "uploaded"}
+    pairs = {f"monoyou-plasma-{family}.tar.gz" for family in families}
+    legacy = {"monoyou-plasma-helius.tar.gz", "monoyou-plasma-luna.tar.gz"}
+    if pairs & assets:
+        if not pairs <= assets:
+            sys.exit("Incomplete paired Plasma release")
+        print("paired")
+    elif legacy <= assets:
+        print("legacy")
+    else:
+        sys.exit("Stable Plasma color scheme archives unavailable")
 elif operation == "schemes":
-    directory, mode, *families = args
+    directory, *expected_names = args
     root = Path(directory)
-    expected = {f"monoyou-{mode}-{family}.colors" for family in families}
+    expected = set(expected_names)
     actual = {p.name for p in root.iterdir() if p.is_file() and p.stat().st_size}
     if actual != expected or len(list(root.iterdir())) != len(expected):
-        sys.exit(f"Invalid {mode} color scheme archive")
+        sys.exit("Invalid Plasma color scheme archive")
 elif operation == "style":
     root = Path(args[0])
     style = root / "monoyou"
@@ -132,9 +146,9 @@ fetch_package() {
 
 main() {
     local theme=all color=all schemes=true style=true target=all
-    local work data release_tag unpacked mode family scheme
+    local work data release_tag unpacked mode family scheme layout
     local -a families=(amber amethyst cobalt copper crimson lagoon pine rose slate)
-    local -a modes=(helius luna) files=()
+    local -a modes=(helius luna) files=() expected=()
     while (( $# )); do
         case $1 in
             -t|--theme) (( $# >= 2 )) || { usage >&2; return 2; }; theme=${2,,}; shift ;;
@@ -165,15 +179,32 @@ main() {
     download 'https://api.github.com/repos/edwardzerov2/monoyou-plasma/releases/latest' "$work/release.json"
     release_tag=$(package_tool release "$work/release.json")
     if [[ $schemes == true ]]; then
-        for mode in "${modes[@]}"; do
-            fetch_package "monoyou-plasma-$mode.tar.gz"
-            package_tool schemes "$unpacked" "$mode" "${families[@]}"
+        layout=$(package_tool layout "$work/release.json" "${families[@]}")
+        if [[ $layout == paired ]]; then
             for family in "${families[@]}"; do
                 [[ $color == all || $family == "$color" ]] || continue
-                scheme="monoyou-$mode-$family.colors"
-                files+=("$unpacked/$scheme" "$data/color-schemes/$scheme")
+                fetch_package "monoyou-plasma-$family.tar.gz"
+                package_tool schemes "$unpacked" "monoyou-helius-$family.colors" "monoyou-luna-$family.colors"
+                for mode in "${modes[@]}"; do
+                    scheme="monoyou-$mode-$family.colors"
+                    files+=("$unpacked/$scheme" "$data/color-schemes/$scheme")
+                done
             done
-        done
+        else
+            # Continue to support the published 2.0.0 mode archives until
+            # a paired release is published; never silently use partial assets.
+            for mode in "${modes[@]}"; do
+                fetch_package "monoyou-plasma-$mode.tar.gz"
+                expected=()
+                for family in "${families[@]}"; do expected+=("monoyou-$mode-$family.colors"); done
+                package_tool schemes "$unpacked" "${expected[@]}"
+                for family in "${families[@]}"; do
+                    [[ $color == all || $family == "$color" ]] || continue
+                    scheme="monoyou-$mode-$family.colors"
+                    files+=("$unpacked/$scheme" "$data/color-schemes/$scheme")
+                done
+            done
+        fi
     fi
     if [[ $style == true ]]; then
         fetch_package monoyou-plasma-style.tar.gz

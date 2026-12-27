@@ -90,16 +90,17 @@ def write_package(path, members):
 
 
 def package_themes(output, schemes):
-    """Keep Helius, Luna, and their shared Plasma Style separate."""
+    """Package Helius and Luna together by color, with shared Style separate."""
     output.mkdir(parents=True, exist_ok=True)
     style = ROOT / "plasma" / "monoyou"
-    names = [f"monoyou-plasma-{mode}.tar.gz" for mode in THEMES] + ["monoyou-plasma-style.tar.gz"]
+    families = [family for family in COLORS if f"helius-{family}" in schemes]
+    names = [f"monoyou-plasma-{family}.tar.gz" for family in families] + ["monoyou-plasma-style.tar.gz"]
     with TemporaryDirectory(prefix=".monoyou-package-", dir=output) as temp:
         stage = Path(temp)
-        for mode, name in zip(THEMES, names):
+        for family, name in zip(families, names):
             entries = [
                 (f"monoyou-{key}.colors", scheme.encode("utf-8"))
-                for key, scheme in sorted(schemes.items()) if key.startswith(f"{mode}-")
+                for key, scheme in sorted(schemes.items()) if key.endswith(f"-{family}")
             ]
             write_package(stage / name, entries)
 
@@ -122,11 +123,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-t", "--theme", type=str.lower, choices=("all", *THEMES), default="all")
     parser.add_argument("-c", "--color", type=str.lower, choices=("all", *COLORS), default="all")
-    parser.add_argument("--package", action="store_true", help="Create the three complete release archives instead of individual schemes.")
+    parser.add_argument("--package", action="store_true", help="Create color-family pairs and the shared Style archive instead of individual schemes.")
     parser.add_argument("--output", type=Path, help="Output directory (default: dist/color-schemes, or dist for packages).")
     args = parser.parse_args()
-    if args.package and (args.theme != "all" or args.color != "all"):
-        parser.error("--package requires all modes and colors")
+    if args.package and args.theme != "all":
+        parser.error("--package requires both modes (Helius and Luna)")
     output = args.output if args.output is not None else ROOT / "dist" / ("" if args.package else "color-schemes")
 
     themes = THEMES if args.theme == "all" else (args.theme,)

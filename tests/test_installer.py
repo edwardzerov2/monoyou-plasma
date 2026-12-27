@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tarfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,30 @@ shutil.copyfile(source,target)
         result = self.install(check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("checksum mismatch", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_current_mode_archives_still_install(self):
+        for mode in ("helius", "luna"):
+            archive = self.packages / f"monoyou-plasma-{mode}.tar.gz"
+            with tarfile.open(archive, "w:gz") as old:
+                for family in ("amber","amethyst","cobalt","copper","crimson","lagoon","pine","rose","slate"):
+                    with tarfile.open(self.packages/f"monoyou-plasma-{family}.tar.gz") as pair:
+                        old.addfile(pair.getmember(f"monoyou-{mode}-{family}.colors"),
+                                    pair.extractfile(f"monoyou-{mode}-{family}.colors"))
+        assets = [{"name": p.name, "state": "uploaded", "digest": "sha256:"+hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in self.packages.glob("*.tar.gz")
+                  if p.name in {"monoyou-plasma-helius.tar.gz","monoyou-plasma-luna.tar.gz","monoyou-plasma-style.tar.gz"}]
+        self.release.write_text(json.dumps({"tag_name":"v2.0.0","draft":False,"prerelease":False,"assets":assets}))
+        self.install("-c","cobalt")
+        self.assertEqual({p.name for p in (self.data/"color-schemes").iterdir()},
+                         {"monoyou-helius-cobalt.colors","monoyou-luna-cobalt.colors"})
+
+    def test_incomplete_pairs_refused(self):
+        assets=[a for a in self.assets if a["name"]!="monoyou-plasma-amber.tar.gz"]
+        self.release.write_text(json.dumps({"tag_name":"v2.0.0","draft":False,"prerelease":False,"assets":assets}))
+        result=self.install(check=False)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("Incomplete paired Plasma release",result.stderr)
         self.assertFalse(self.data.exists())
 
     def test_legacy_latest_is_rejected_before_installing_anything(self):

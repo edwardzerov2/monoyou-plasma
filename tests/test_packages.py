@@ -1,4 +1,4 @@
-"""Check the three release archives without installing any themes."""
+"""Check paired release archives without installing any themes."""
 import hashlib
 from pathlib import Path
 import subprocess
@@ -25,12 +25,12 @@ class Packages(unittest.TestCase):
             archives = root / "archives"
             build("--output", schemes)
             build("--package", "--output", archives)
-            names = {f"monoyou-plasma-{mode}.tar.gz" for mode in MODES} | {"monoyou-plasma-style.tar.gz"}
+            names = {f"monoyou-plasma-{family}.tar.gz" for family in FAMILIES} | {"monoyou-plasma-style.tar.gz"}
             self.assertEqual({p.name for p in archives.iterdir()}, names)
 
-            for mode in MODES:
-                with self.subTest(mode=mode), tarfile.open(archives / f"monoyou-plasma-{mode}.tar.gz", "r:gz") as bundle:
-                    expected = {f"monoyou-{mode}-{color}.colors" for color in FAMILIES}
+            for family in FAMILIES:
+                with self.subTest(family=family), tarfile.open(archives / f"monoyou-plasma-{family}.tar.gz", "r:gz") as bundle:
+                    expected = {f"monoyou-{mode}-{family}.colors" for mode in MODES}
                     self.assertCountEqual(bundle.getnames(), expected)
                     for member in bundle.getmembers():
                         self.assertTrue(member.isfile())
@@ -60,7 +60,7 @@ class Packages(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("--package requires all modes and colors", result.stderr)
+        self.assertIn("--package requires both modes", result.stderr)
 
 
 if __name__ == "__main__":

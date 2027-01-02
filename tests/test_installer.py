@@ -93,7 +93,7 @@ shutil.copyfile(source,target)
         self.assertEqual({p.name for p in target.iterdir()}, expected)
         for filename in expected:
             self.assertEqual((target / filename).read_bytes(), (self.root / "konsole" / filename).read_bytes())
-        self.assertIn("/konsole/monochromatic/monoyou-luna-cobalt.colorscheme", self.requests.read_text())
+        self.assertIn("/konsole/themes/monoyou-luna-cobalt.colorscheme", self.requests.read_text())
         self.assertFalse((self.data / "plasma").exists())
 
     def test_konsole_checksum_failure_is_atomic(self):

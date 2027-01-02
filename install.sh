@@ -339,7 +339,7 @@ main() {
         files+=("$unpacked/monoyou" "$data/plasma/desktoptheme/monoyou")
     fi
     if [[ $konsole != none ]]; then
-        konsole_url="https://raw.githubusercontent.com/edwardzerov2/monoyou-themes/ceba03f9c508d73657adfa845513d585ef8f0298/apps/terminals/konsole/$konsole"
+        konsole_url="https://raw.githubusercontent.com/edwardzerov2/monoyou-themes/8d55f2ef38d7dcaddd0c5b31ed3c15b88333810b/apps/terminals/konsole/themes"
         while read -r digest filename; do konsole_hashes[$filename]=$digest; done < <(konsole_checksums)
         mkdir -- "$work/konsole"
         for family in "${families[@]}"; do

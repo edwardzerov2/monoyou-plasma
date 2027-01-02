@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import shlex
 import sys
 import tempfile
 import tarfile
@@ -28,6 +30,7 @@ class ReleaseInstaller(unittest.TestCase):
         self.manifest = self.root / "SHA256SUMS"
         self.manifest.write_text("".join(a["digest"].split(":")[1] + "  " + a["name"] + "\n" for a in self.assets))
         self.requests = self.root / "requests"
+        shutil.copytree(ROOT / "tests/fixtures/konsole", self.root / "konsole")
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
         curl = bin_dir / "curl"
@@ -47,6 +50,8 @@ if url.endswith('/latest/download/SHA256SUMS'):
         print(status,end='')
     if status != '200':
         raise SystemExit(22)
+elif url.startswith('https://raw.githubusercontent.com/edwardzerov2/monoyou-themes/'):
+    source=root/'konsole'/url.rsplit('/',1)[-1]
 elif url.endswith('/releases/latest'):
     source=root/'release.json'
 elif '/releases/download/v2.0.0/' in url or '/releases/latest/download/' in url:
@@ -68,6 +73,7 @@ shutil.copyfile(source,target)
         self.assertEqual(len(list((self.data / "color-schemes").glob("*.colors"))), 18)
         self.assertTrue((self.data / "plasma/desktoptheme/monoyou/metadata.json").is_file())
         self.assertNotIn("api.github.com", self.requests.read_text())
+        self.assertFalse((self.data / "konsole").exists())
 
     def test_filtered_schemes_only(self):
         self.install("-t", "Luna", "-c", "Cobalt", "--schemes-only")
@@ -78,6 +84,43 @@ shutil.copyfile(source,target)
         self.install("--style-only")
         self.assertTrue((self.data / "plasma/desktoptheme/monoyou/widgets/panel-background.svg").is_file())
         self.assertFalse((self.data / "color-schemes").exists())
+
+    def test_konsole_variants_can_coexist(self):
+        args = ("-t", "luna", "-c", "cobalt", "--schemes-only")
+        self.install(*args, "--konsole", "monochromatic")
+        self.install(*args, "--konsole", "semantic")
+        target = self.data / "konsole"
+        expected = {"monoyou-luna-cobalt.colorscheme", "monoyou-luna-cobalt-semantic.colorscheme"}
+        self.assertEqual({p.name for p in target.iterdir()}, expected)
+        for filename in expected:
+            self.assertEqual((target / filename).read_bytes(), (self.root / "konsole" / filename).read_bytes())
+        self.assertIn("/konsole/monochromatic/monoyou-luna-cobalt.colorscheme", self.requests.read_text())
+        self.assertIn("/konsole/semantic/monoyou-luna-cobalt-semantic.colorscheme", self.requests.read_text())
+        self.assertFalse((self.data / "plasma").exists())
+
+    def test_konsole_checksum_failure_is_atomic(self):
+        (self.root / "konsole" / "monoyou-luna-cobalt-semantic.colorscheme").write_text("corrupt")
+        result = self.install("-t", "luna", "-c", "cobalt", "--konsole", "semantic", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Konsole scheme checksum mismatch", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_invalid_konsole_option_rejected_before_download(self):
+        result = self.install("--konsole", "invalid", check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(self.requests.exists())
+        self.assertFalse(self.data.exists())
+
+    @unittest.skipUnless(shutil.which("script"), "script utility required for interactive test")
+    def test_interactive_select_semantic(self):
+        command = shlex.join(["bash", str(ROOT / "install.sh"), "-i", "--schemes-only"])
+        result = subprocess.run(["script", "-qec", command, "/dev/null"], input="2\n3\n2\n",
+                                env=self.env, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Monochromatic", result.stdout)
+        self.assertIn("Semantic", result.stdout)
+        self.assertTrue((self.data / "konsole" / "monoyou-luna-cobalt-semantic.colorscheme").is_file())
+        self.assertEqual(len(list((self.data / "color-schemes").glob("*.colors"))), 1)
 
     def test_existing_schemes_replaced_without_deleting_unrelated_files(self):
         target = self.data / "color-schemes"

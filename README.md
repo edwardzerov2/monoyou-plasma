@@ -29,6 +29,25 @@ curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/in
 
 Install only a color pair by replacing `bash` with `bash -s -- -c cobalt`. Add `-t helius` or `-t luna` to select one mode. The installer verifies the release checksums before installation. Use `--schemes-only` or `--style-only` to install individual components.
 
+For an interactive selection of mode, color and optional Konsole variant:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- --interactive
+```
+
+Konsole schemes are optional. Add `--konsole monochromatic` or `--konsole semantic` to the installer; the same theme and color filters apply.
+
+- **Monochromatic:** ANSI colors follow the selected hue.
+- **Semantic:** Six distinct ANSI colors using the semantic palette; background and foreground remain the selected hue.
+
+For example:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- -c cobalt --konsole semantic
+```
+
+Both variants can coexist in Konsole. Choose the desired scheme under the profile's Appearance settings. The installer pins and verifies the Konsole theme files independently of the Plasma release.
+
 ### Manual
 
 #### From release
@@ -42,7 +61,7 @@ tar -xzf monoyou-plasma-cobalt.tar.gz -C "$data/color-schemes"
 tar -xzf monoyou-plasma-style.tar.gz -C "$data/plasma/desktoptheme"
 ```
 
-Select the installed components in System Settings. The shared Style uses KDE Frameworks 6.20 or newer for the frame color role. Other MonoYou components are installed separately.
+Select the installed components in System Settings. The shared Style uses KDE Frameworks 6.20 or newer for the frame color role. The [Konsole schemes](https://github.com/edwardzerov2/monoyou-themes/tree/main/apps/terminals/konsole) and other MonoYou components can also be installed separately.
 
 #### From source
 

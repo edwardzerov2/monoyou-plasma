@@ -29,24 +29,23 @@ curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/in
 
 Install only a color pair by replacing `bash` with `bash -s -- -c cobalt`. Add `-t helius` or `-t luna` to select one mode. The installer verifies the release checksums before installation. Use `--schemes-only` or `--style-only` to install individual components.
 
-For an interactive selection of mode, color and optional Konsole variant:
+For an interactive selection of mode, color and optional Konsole schemes:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- --interactive
 ```
 
-Konsole schemes are optional. Add `--konsole monochromatic` or `--konsole semantic` to the installer; the same theme and color filters apply.
+Konsole schemes are optional. Add `--konsole monochromatic` to the installer; the same theme and color filters apply.
 
 - **Monochromatic:** ANSI colors follow the selected hue.
-- **Semantic:** Six distinct ANSI colors using the semantic palette; background and foreground remain the selected hue.
 
 For example:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- -c cobalt --konsole semantic
+curl -fsSL https://raw.githubusercontent.com/edwardzerov2/monoyou-plasma/main/install.sh | bash -s -- -c cobalt --konsole monochromatic
 ```
 
-Both variants can coexist in Konsole. Choose the desired scheme under the profile's Appearance settings. The installer pins and verifies the Konsole theme files independently of the Plasma release.
+Choose the desired scheme under the profile's Appearance settings. The installer pins and verifies the Konsole theme files independently of the Plasma release.
 
 ### Manual
 

@@ -6,11 +6,11 @@ usage() {
     printf '%s\n' \
         'Usage: bash install.sh [-t|--theme helius|luna|all] [-c|--color COLOR|all]' \
         '                       [--schemes-only | --style-only] [-i|--interactive]' \
-        '                       [--konsole monochromatic|semantic]' \
+        '                       [--konsole monochromatic]' \
         'Install MonoYou Plasma 2.x from its stable release packages.' \
         'Colors: amber, amethyst, cobalt, copper, crimson, lagoon, pine, rose, slate.' \
         'Defaults: all 18 Plasma color schemes and the shared Plasma Style.' \
-        'Optional Konsole: monochromatic follows one hue; semantic uses distinct ANSI colors.'
+        'Optional Konsole: ANSI colors follow the selected hue.'
 }
 
 download() {
@@ -209,24 +209,6 @@ c52ccbab8a1922f8c8452faed1e6f36dc6f74dd3af0f2c8920afd87da3482568 monoyou-luna-co
 a900ff3b35bd8d1a9474e659afc8261a41e5df2c46b64e015b0d5c7b5092f57e monoyou-luna-pine.colorscheme
 2caa0466574072e5d05345a47bb484689132d17229de87bd9dc5213c20ee972c monoyou-luna-rose.colorscheme
 d67a157f98851184c5d36d12b4c8bf54c9882a4966a0626b1d193fa637468205 monoyou-luna-slate.colorscheme
-bfcef96513baa073e2743d40e22e7b80a7caae2b99e6bbfed1c25773a938886f monoyou-helius-amber-semantic.colorscheme
-45fc1278ace95dc880d2edb7442dc2f51a7b1204f774f7e7a7002b562757ec46 monoyou-helius-amethyst-semantic.colorscheme
-ffb72f78cd50c3e1db9fe832b28be1a86efb112c7b14efafb99c04edf5ed2572 monoyou-helius-cobalt-semantic.colorscheme
-d3318496421ade11f5c4966f13151c32f4cdd6ed5764491ffee4c48907ae2711 monoyou-helius-copper-semantic.colorscheme
-3f272af9d7282a6b8d2bf135fbc42a48413fe4910295ca667ea52031faa799b8 monoyou-helius-crimson-semantic.colorscheme
-8d48ff0599e4350cb2dcdf228f39d74491286c392551f6378aa9b21f54d2c5b2 monoyou-helius-lagoon-semantic.colorscheme
-28cc18044999f680b293c552f3424ff07f5ef1e39c42b5175b92187f473d464b monoyou-helius-pine-semantic.colorscheme
-aadedda4724be07deabaa385916a2d2a044127e4282ee52c0eb3996c35192d62 monoyou-helius-rose-semantic.colorscheme
-2ff818a6a3b82e3d698ee4d69d0c30e2115b6427bc4458605bc707f208e094f4 monoyou-helius-slate-semantic.colorscheme
-8cf3b4e976b9c20e54e85810330d9cd42fe10ebd55a832be61fab359a3d5b6c6 monoyou-luna-amber-semantic.colorscheme
-cdcca5a66982c54328a0d36ff9d11d22f1e62f7dba08fb834bfe7eed005f1e4d monoyou-luna-amethyst-semantic.colorscheme
-53334c3d0a447db639dc81b8526ec2eb5557705f5ea17dab0362408adb46ae94 monoyou-luna-cobalt-semantic.colorscheme
-ee5b81b2161fad6b4eca630a3b153da4c170a65875644134d281ba7395c1cf60 monoyou-luna-copper-semantic.colorscheme
-8a756d157ab4c856f5a5870d21ee59b5045c5e84fe662cac9ea85570e9eb289e monoyou-luna-crimson-semantic.colorscheme
-1a3c43cc886a2fdecf858b766d10b7701c26073da39e756365c28577e500b366 monoyou-luna-lagoon-semantic.colorscheme
-6c86e6cccc3ba96e4bdfd9ae16b75612b5c52034a062e6be24de5b006c4c117a monoyou-luna-pine-semantic.colorscheme
-3f82c76e4b13c322b48db508665e77694d094647199cde052d9dde9ab59b0b7f monoyou-luna-rose-semantic.colorscheme
-a398a8ba77267a48b763e85ec0da28bb06b422bf06726b276ad0b64490b4b6fb monoyou-luna-slate-semantic.colorscheme
 CHECKSUMS
 }
 
@@ -252,9 +234,9 @@ choose_interactive() {
     fi
     if [[ $konsole_selected == false && $target != style ]]; then
         while true; do
-            printf '\nKonsole color scheme (optional):\n  [1] Monochromatic: ANSI colors follow the selected hue.\n  [2] Semantic: distinct colors for ANSI red, green, yellow, blue, magenta and cyan.\n  [3] Skip Konsole (default).\n> ' >&"$menu_fd"
+            printf '\nKonsole color scheme (optional):\n  [1] Monochromatic: ANSI colors follow the selected hue.\n  [2] Skip Konsole (default).\n> ' >&"$menu_fd"
             read -r -u "$menu_fd" choice || return 2
-            case $choice in 1) konsole=monochromatic; break;; 2) konsole=semantic; break;; ''|3) konsole=none; break;; *) printf 'Invalid choice.\n' >&"$menu_fd";; esac
+            case $choice in 1) konsole=monochromatic; break;; ''|2) konsole=none; break;; *) printf 'Invalid choice.\n' >&"$menu_fd";; esac
         done
     fi
     exec {menu_fd}>&-
@@ -263,7 +245,7 @@ choose_interactive() {
 main() {
     local theme=all color=all schemes=true style=true target=all konsole=none interactive=false
     local theme_selected=false color_selected=false konsole_selected=false
-    local work data release_tag unpacked mode family scheme layout method status digest filename suffix konsole_url
+    local work data release_tag unpacked mode family scheme layout method status digest filename konsole_url
     local -A konsole_hashes=()
     local release_base="https://github.com/edwardzerov2/monoyou-plasma/releases"
     local -a families=(amber amethyst cobalt copper crimson lagoon pine rose slate)
@@ -281,7 +263,7 @@ main() {
         esac
         shift
     done
-    case $konsole in none|monochromatic|semantic) ;; *) usage >&2; return 2;; esac
+    case $konsole in none|monochromatic) ;; *) usage >&2; return 2;; esac
     if [[ $target == style && $konsole != none ]]; then
         printf 'Konsole schemes cannot be combined with --style-only.\n' >&2
         return 2
@@ -357,15 +339,13 @@ main() {
         files+=("$unpacked/monoyou" "$data/plasma/desktoptheme/monoyou")
     fi
     if [[ $konsole != none ]]; then
-        konsole_url="https://raw.githubusercontent.com/edwardzerov2/monoyou-themes/4d83be11d6841de6ca80115b6024c3dab7c3aba7/apps/terminals/konsole/$konsole"
+        konsole_url="https://raw.githubusercontent.com/edwardzerov2/monoyou-themes/ceba03f9c508d73657adfa845513d585ef8f0298/apps/terminals/konsole/$konsole"
         while read -r digest filename; do konsole_hashes[$filename]=$digest; done < <(konsole_checksums)
-        suffix=
-        [[ $konsole == semantic ]] && suffix=-semantic
         mkdir -- "$work/konsole"
         for family in "${families[@]}"; do
             [[ $color == all || $family == "$color" ]] || continue
             for mode in "${modes[@]}"; do
-                scheme="monoyou-$mode-$family$suffix.colorscheme"
+                scheme="monoyou-$mode-$family.colorscheme"
                 download "$konsole_url/$scheme" "$work/konsole/$scheme"
                 package_tool verify-file "$work/konsole/$scheme" "${konsole_hashes[$scheme]}"
                 files+=("$work/konsole/$scheme" "$data/konsole/$scheme")
